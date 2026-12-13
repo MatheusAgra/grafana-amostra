@@ -8,7 +8,7 @@ Esta é a amostra do Plano da Frente de Infraestrutura e Nuvem de **Matheus Agra
 [Anexo 2 · Painel dos três degraus de CI/CD](https://docs.google.com/document/d/1l_7mbkxHtQUwik25IK3hdoh113RHKMpsS3yqF3k2LWs/edit)
 
 > [!NOTE]
-> Por enquanto, o painel roda **somente em demonstração**, com projetos e números fictícios. A conexão com o CITi-UFPE já está implementada e aguarda a aprovação da credencial de leitura (token) pela organização.
+> A demonstração local usa projetos fictícios. O ambiente hospedado usa [Render e Supabase](docs/render-supabase.md) com acesso por login e coleta dos repositórios selecionados pelo administrador.
 
 [Rodar a demonstração em três comandos](#rodar-a-demonstração) · [Como ler o painel](#como-ler-o-painel) · [Conectar uma organização](#conectar-uma-organização)
 
