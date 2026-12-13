@@ -1,0 +1,13 @@
+**
+!collector/
+!collector/package*.json
+!collector/tsconfig.json
+!collector/src/**
+!db/migrations/**
+!grafana/nginx.conf
+!grafana/start.sh
+!grafana/infra/**
+!grafana/dashboards/**
+!grafana/provisioning/**
+!supabase/ca.crt
+!scripts/render-start.sh

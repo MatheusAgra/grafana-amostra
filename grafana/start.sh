@@ -3,7 +3,18 @@ set -eu
 case "$VIEWER_PASSWORD" in
   *[!a-zA-Z0-9]*) echo "Use uma senha alfanumérica para viewer"; exit 1;;
 esac
-nginx -e stderr
+if [ -n "${RAILWAY_ENVIRONMENT_ID:-}" ]; then
+  dns=$(awk '/^nameserver / {print $2; exit}' /etc/resolv.conf)
+  case "$dns" in
+    "") exit 1 ;;
+    *:*) dns="[$dns]" ;;
+  esac
+  sed -e "s/127.0.0.11/$dns/" -e 's/collector:8080/collector.railway.internal:8080/' \
+    /etc/nginx/nginx.conf > /tmp/infra-nginx.conf
+  nginx -e stderr -c /tmp/infra-nginx.conf
+else
+  nginx -e stderr
+fi
 (
   api=http://127.0.0.1:3001/api
   until curl -fs "$api/health" >/dev/null; do sleep 2; done

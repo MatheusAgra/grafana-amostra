@@ -4,13 +4,13 @@ datasources:
     uid: scorecard
     type: grafana-postgresql-datasource
     access: proxy
-    url: postgres:5432
-    user: grafana_reader
+    url: $SCORECARD_HOST
+    user: $SCORECARD_USER
     isDefault: true
     editable: false
     jsonData:
-      database: scorecard
-      sslmode: disable
+      database: $SCORECARD_DB
+      sslmode: $SCORECARD_SSL
       postgresVersion: 1600
       maxOpenConns: 6
       maxIdleConns: 2

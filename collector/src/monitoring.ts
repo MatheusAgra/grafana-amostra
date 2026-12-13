@@ -131,7 +131,12 @@ export function preferences(pool: Pool, c: Config) {
 async function authorized(req: IncomingMessage) {
   const cookie = req.headers.cookie;
   if (!cookie) return false;
-  const response = await fetch("http://grafana:3001/api/user", {
+  const host = process.env.COMBINED_SERVICE
+    ? "127.0.0.1"
+    : process.env.RAILWAY_ENVIRONMENT_ID
+      ? "grafana.railway.internal"
+      : "grafana";
+  const response = await fetch(`http://${host}:3001/api/user`, {
     headers: { cookie },
     redirect: "error",
     signal: AbortSignal.timeout(5000),

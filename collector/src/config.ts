@@ -14,7 +14,8 @@ export const schema = z
   .object({
     MODE: z.enum(["demo", "github"]),
     DATABASE_URL: required.url(),
-    GRAFANA_READER_PASSWORD: required,
+    GRAFANA_READER_PASSWORD: z.string().trim().default(""),
+    DB_MANAGED_EXTERNALLY: z.enum(["true", "false"]).default("false"),
     GITHUB_TOKEN: z.string().trim().default(""),
     GITHUB_ORG: z.string().trim().default(""),
     REPO_TOPIC: z.string().trim().default(""),
@@ -29,6 +30,12 @@ export const schema = z
       .transform((v) => v === "true"),
   })
   .superRefine((c, ctx) => {
+    if (c.DB_MANAGED_EXTERNALLY === "false" && !c.GRAFANA_READER_PASSWORD)
+      ctx.addIssue({
+        code: "custom",
+        path: ["GRAFANA_READER_PASSWORD"],
+        message: "obrigatório para migrações locais",
+      });
     if (c.MODE === "demo") return;
     for (const key of ["GITHUB_TOKEN", "GITHUB_ORG"] as const)
       if (!c[key])

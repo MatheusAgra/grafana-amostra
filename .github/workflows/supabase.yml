@@ -1,0 +1,43 @@
+name: Supabase
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: supabase-production
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar migrações em ordem
+        env:
+          PGHOST: aws-0-sa-east-1.pooler.supabase.com
+          PGUSER: scorecard_migrator.dicpszueuexwbzyrmlwd
+          PGDATABASE: postgres
+          PGPASSWORD: ${{ secrets.SUPABASE_MIGRATOR_PASSWORD }}
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: ${{ github.workspace }}/supabase/ca.crt
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          psql -X -v ON_ERROR_STOP=1 -c 'create table if not exists scorecard.schema_migrations (name text primary key, checksum text not null, applied_at timestamptz default now())'
+          for file in supabase/migrations/*.sql; do
+            [[ -f "$file" ]] || continue
+            name=$(basename "$file")
+            [[ "$name" =~ ^[0-9]+_[a-z0-9_]+\.sql$ ]] || exit 1
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            old=$(psql -XAt -v ON_ERROR_STOP=1 -c "select checksum from scorecard.schema_migrations where name='$name'")
+            if [[ -n "$old" ]]; then
+              [[ "$old" == "$hash" ]] || { echo "Migração já aplicada foi modificada: $name"; exit 1; }
+              continue
+            fi
+            psql -X -1 -v ON_ERROR_STOP=1 -c 'set local search_path = scorecard' -f "$file" \
+              -c "insert into scorecard.schema_migrations(name,checksum) values ('$name','$hash')"
+          done
+          psql -X -v ON_ERROR_STOP=1 -c 'select count(*) from scorecard.collector_runs'

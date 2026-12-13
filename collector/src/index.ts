@@ -113,9 +113,13 @@ async function collect() {
 }
 async function main() {
   await db.connect();
-  await migrate(db, config.GRAFANA_READER_PASSWORD);
+  if (config.DB_MANAGED_EXTERNALLY === "false")
+    await migrate(db, config.GRAFANA_READER_PASSWORD);
   const loop = schedule(collect, config.INTERVAL_MINUTES * 60000);
-  management(config, api, prefs, loop).listen(8080, "0.0.0.0");
+  management(config, api, prefs, loop).listen(
+    8080,
+    process.env.COMBINED_SERVICE ? "127.0.0.1" : "0.0.0.0",
+  );
   loop.request();
 }
 main().catch(() => {

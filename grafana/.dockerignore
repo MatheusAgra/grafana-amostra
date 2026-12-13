@@ -1,2 +1,6 @@
 *
 !nginx.conf
+!start.sh
+!infra/**
+!dashboards/**
+!provisioning/**
