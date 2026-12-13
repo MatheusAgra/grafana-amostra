@@ -1,8 +1,7 @@
-name: Supabase
+name: Supabase e Render
 on:
   push:
     branches: [main]
-    paths: ['supabase/**', '.github/workflows/supabase.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,3 +40,15 @@ jobs:
               -c "insert into scorecard.schema_migrations(name,checksum) values ('$name','$hash')"
           done
           psql -X -v ON_ERROR_STOP=1 -c 'select count(*) from scorecard.collector_runs'
+  render:
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Solicitar deploy da main
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          set -eu
+          test -n "$HOOK"
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            --request POST "${HOOK}"
