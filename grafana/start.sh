@@ -3,8 +3,9 @@ set -eu
 case "$VIEWER_PASSWORD" in
   *[!a-zA-Z0-9]*) echo "Use uma senha alfanumérica para viewer"; exit 1;;
 esac
+nginx -e stderr
 (
-  api=http://127.0.0.1:3000/api
+  api=http://127.0.0.1:3001/api
   until curl -fs "$api/health" >/dev/null; do sleep 2; done
   admin() { curl -fs -u "admin:$GF_SECURITY_ADMIN_PASSWORD" "$@"; }
   admin -X PATCH -H "Content-Type: application/json" --data '{"homeDashboardUID":"infra-citi"}' "$api/org/preferences" >/dev/null ||

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#050607" />
     <title>CITi · Infraestrutura e Nuvem</title>
-    <link rel="stylesheet" href="infra.css?v=3" />
+    <link rel="stylesheet" href="infra.css?v=6" />
     <link rel="icon" href="layers.svg" />
-    <script type="module" src="infra.js?v=4"></script>
+    <script type="module" src="infra.js?v=6"></script>
   </head>
   <body>
     <main id="loading">Carregando painel…</main>
@@ -75,65 +75,128 @@
         </header>
         <div id="page">
           <div id="notice" role="alert" hidden></div>
-          <section id="inicio">
+          <section id="repositorios" hidden>
             <div class="heading">
               <div>
                 <small>Infraestrutura e Nuvem</small>
-                <h1>Visão geral de CI/CD</h1>
+                <h1>Repositórios</h1>
               </div>
-              <div class="filter">
-                <button id="select" aria-expanded="false">
-                  <i data-icon="folders"></i><span>Todos os projetos</span
-                  ><i data-icon="chevron-down"></i>
-                </button>
-                <div id="menu" hidden></div>
-              </div>
+              <a href="#inicio" class="back"
+                ><i data-icon="layout-grid"></i>Ver painel</a
+              >
             </div>
-            <div id="cards"></div>
-          </section>
-          <section class="box" id="projetos">
-            <div class="sectionHead">
+            <div class="box monitorIntro">
+              <span class="repoIcon"><i data-icon="folder-git-2"></i></span>
               <div>
-                <h2>Adoção por projeto <em id="count"></em></h2>
-                <p>Selecione um projeto para ver os detalhes de cada degrau.</p>
+                <h2 id="source">Monitoramento</h2>
+                <p id="explain"></p>
               </div>
-              <label class="search"
-                ><i data-icon="search"></i
-                ><input
-                  id="search"
-                  type="search"
-                  placeholder="Buscar projeto"
-                  aria-label="Buscar projeto"
-              /></label>
+              <span class="badge good" id="frequency"></span>
             </div>
-            <div id="table"></div>
+            <div id="message" role="status" aria-live="polite"></div>
+            <div class="box" id="picker" hidden>
+              <div class="sectionHead">
+                <label class="search"
+                  ><i data-icon="search"></i
+                  ><input
+                    type="search"
+                    id="repoQuery"
+                    placeholder="Buscar repositório"
+                    aria-label="Buscar repositório"
+                /></label>
+                <div class="repoTabs">
+                  <button id="allRepos" aria-pressed="true">
+                    Todos <span></span></button
+                  ><button id="onlyChosen" aria-pressed="false">
+                    Selecionados <span></span>
+                  </button>
+                </div>
+              </div>
+              <div class="repoBar">
+                <span id="shown"></span
+                ><button id="chooseVisible">Selecionar resultados</button>
+              </div>
+              <div id="repoList"></div>
+            </div>
+            <div id="repoActions" hidden>
+              <div>
+                <strong id="pending"></strong
+                ><button id="automatic">Restaurar seleção automática</button>
+              </div>
+              <button id="cancelSelection">Descartar</button>
+              <button class="primary" id="saveSelection">
+                <i data-icon="check"></i>Salvar seleção
+              </button>
+            </div>
           </section>
-          <div class="lower">
-            <section class="box" id="evolucao">
+          <div id="summary">
+            <section id="inicio">
+              <div class="heading">
+                <div>
+                  <small>Infraestrutura e Nuvem</small>
+                  <h1>Visão geral de CI/CD</h1>
+                </div>
+                <div class="filter">
+                  <button id="select" aria-expanded="false">
+                    <i data-icon="folders"></i><span>Todos os projetos</span
+                    ><i data-icon="chevron-down"></i>
+                  </button>
+                  <div id="menu" hidden></div>
+                </div>
+              </div>
+              <div id="cards"></div>
+            </section>
+            <section class="box" id="projetos">
               <div class="sectionHead">
                 <div>
-                  <h2>Evolução por nível</h2>
-                  <p>Percentual de projetos em cada nível</p>
+                  <h2>Adoção por projeto <em id="count"></em></h2>
+                  <p>
+                    Selecione um projeto para ver os detalhes de cada degrau.
+                  </p>
                 </div>
-                <select id="period" aria-label="Período">
-                  <option value="7">7 dias</option>
-                  <option value="30">30 dias</option>
-                  <option value="60" selected>60 dias</option>
-                  <option value="180">180 dias</option>
-                </select>
+                <div class="projectTools">
+                  <a href="#repositorios" class="manage"
+                    ><i data-icon="settings"></i>Repositórios</a
+                  >
+                  <label class="search"
+                    ><i data-icon="search"></i
+                    ><input
+                      id="search"
+                      type="search"
+                      placeholder="Buscar projeto"
+                      aria-label="Buscar projeto"
+                  /></label>
+                </div>
               </div>
-              <div id="chart"></div>
+              <div id="table"></div>
             </section>
-            <section class="box" id="coletor">
-              <h2>Saúde do coletor</h2>
-              <div id="runs"></div>
-            </section>
+            <div class="lower">
+              <section class="box" id="evolucao">
+                <div class="sectionHead">
+                  <div>
+                    <h2>Evolução por nível</h2>
+                    <p>Percentual de projetos em cada nível</p>
+                  </div>
+                  <select id="period" aria-label="Período">
+                    <option value="7">7 dias</option>
+                    <option value="30">30 dias</option>
+                    <option value="60" selected>60 dias</option>
+                    <option value="180">180 dias</option>
+                  </select>
+                </div>
+                <div id="chart"></div>
+              </section>
+              <section class="box" id="coletor">
+                <h2>Saúde do coletor</h2>
+                <div id="runs"></div>
+              </section>
+            </div>
+            <footer>
+              <button data-guide>
+                <i data-icon="book-open"></i>Como funcionam os três degraus?</button
+              ><span id="mode"></span>
+            </footer>
           </div>
-          <footer>
-            <button data-guide>
-              <i data-icon="book-open"></i>Como funcionam os três degraus?</button
-            ><span id="mode"></span>
-          </footer>
         </div>
       </main>
     </div>

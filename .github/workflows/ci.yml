@@ -25,3 +25,6 @@ jobs:
       - name: Build da imagem
         working-directory: .
         run: docker build -f collector/Dockerfile .
+      - name: Build do Grafana com a API de seleção
+        working-directory: .
+        run: docker build ./grafana

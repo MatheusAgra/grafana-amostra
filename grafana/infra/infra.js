@@ -1,3 +1,4 @@
+import { createManager } from "./monitor.js?v=2";
 const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 const icon = (name) =>
@@ -14,6 +15,7 @@ const nav = [
   ["projetos", "folders", "Projetos"],
   ["evolucao", "chart-no-axes-combined", "Evolução"],
   ["coletor", "activity", "Coletor"],
+  ["repositorios", "folder-git-2", "Repositórios"],
 ];
 const statuses = {
   CUMPRE: ["good", "circle-check", "Cumpre"],
@@ -63,7 +65,12 @@ function navigate() {
   all("nav a").forEach((a) =>
     a.classList.toggle("active", a.hash === "#" + id),
   );
-  if (id === "inicio") window.scrollTo(0, 0);
+  const managing = id === "repositorios";
+  $("#repositorios").hidden = !managing;
+  $("#summary").hidden = managing;
+  $(".crumb b").textContent = nav.find((n) => n[0] === id)[2];
+  if (managing && user) openManager();
+  if (id === "inicio" || managing) window.scrollTo(0, 0);
   else $("#" + id).scrollIntoView({ block: "start" });
 }
 addEventListener("hashchange", navigate);
@@ -138,6 +145,7 @@ async function load() {
     $("#app").hidden = false;
     render();
     if (first) navigate();
+    return runs[0]?.ok;
   } catch {
     $("#loading").hidden = true;
     $("#app").hidden = false;
@@ -199,9 +207,11 @@ function render() {
   table();
   chart();
   collector();
-  $("#mode").textContent = projects[0]?.id.startsWith("-")
-    ? "Modo demonstração"
-    : "GitHub";
+  $("#mode").textContent = !projects.length
+    ? "Nenhum projeto avaliado"
+    : projects[0]?.id.startsWith("-")
+      ? "Modo demonstração"
+      : "GitHub";
 }
 function table() {
   const term = $("#search").value.trim().toLowerCase();
@@ -357,7 +367,21 @@ new ResizeObserver(([entry]) => {
     if (chartWidth) chart();
   }
 }).observe($("#chart"));
-$("#refresh").onclick = load;
+const manager = createManager({
+  $,
+  icon,
+  escapeHTML,
+  onSaved: async () => {
+    selected.clear();
+    $("#search").value = "";
+    return load();
+  },
+});
+function openManager() {
+  manager.open(user.isGrafanaAdmin === true, projects);
+}
+$("#refresh").onclick = () =>
+  location.hash === "#repositorios" ? openManager() : load();
 setInterval(() => {
   if (!document.hidden && !$("#app").hidden && $("#menu").hidden) load();
 }, 60000);
