@@ -106,9 +106,14 @@ describe("Leitura de workflows", () => {
 describe("Coleta", () => {
   it("filtra por topic e exclui arquivados", async () =>
     expect((await discover(fake({}), config)).repos).toHaveLength(1));
-  it("exige credenciais e um escopo", () => {
-    for (const key of ["GITHUB_TOKEN", "REPO_TOPIC", "GITHUB_ORG"])
+  it("exige credenciais e permite começar com a lista vazia", () => {
+    for (const key of ["GITHUB_TOKEN", "GITHUB_ORG"])
       expect(schema.safeParse({ ...env, [key]: "" }).success).toBe(false);
+    expect(schema.safeParse({ ...env, REPO_TOPIC: "" }).success).toBe(true);
+    expect(
+      schema.safeParse({ ...env, REPO_TOPIC: "", REPO_ALLOWLIST: "outra/repo" })
+        .success,
+    ).toBe(false);
     expect(
       schema.safeParse({ ...env, MODE: "demo", GITHUB_TOKEN: "" }).success,
     ).toBe(true);

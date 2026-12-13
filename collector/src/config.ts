@@ -35,12 +35,11 @@ export const schema = z
         ctx.addIssue({ code: "custom", path: [key], message: "obrigatório" });
     if (
       !c.REPO_TOPIC &&
-      (!c.REPO_ALLOWLIST.length ||
-        c.REPO_ALLOWLIST.some(
-          (n) =>
-            !/^[-\w.]+\/[-\w.]+$/.test(n) ||
-            n.split("/")[0].toLowerCase() !== c.GITHUB_ORG.toLowerCase(),
-        ))
+      c.REPO_ALLOWLIST.some(
+        (n) =>
+          !/^[-\w.]+\/[-\w.]+$/.test(n) ||
+          n.split("/")[0].toLowerCase() !== c.GITHUB_ORG.toLowerCase(),
+      )
     )
       ctx.addIssue({
         code: "custom",

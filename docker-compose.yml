@@ -38,7 +38,7 @@ services:
       INTERVAL_MINUTES: ${INTERVAL_MINUTES:-15}
       HEALTHCHECK_ENABLED: ${HEALTHCHECK_ENABLED:-true}
   grafana:
-    image: grafana/grafana:13.4.0
+    build: ./grafana
     entrypoint: ["/bin/sh", "/opt/infra-start.sh"]
     restart: unless-stopped
     mem_limit: 512m
@@ -48,6 +48,8 @@ services:
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     environment:
+      GF_SERVER_HTTP_PORT: "3001"
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:${GRAFANA_PORT:-3000}/}
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?}
       VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
       GF_AUTH_ANONYMOUS_ENABLED: ${GF_AUTH_ANONYMOUS_ENABLED:-false}

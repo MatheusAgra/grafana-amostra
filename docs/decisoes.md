@@ -29,3 +29,9 @@ O Compose publica apenas Grafana em localhost. O script local gera senhas com Op
 A interface em `grafana/infra` é servida no mesmo domínio pelo diretório estático do Grafana. Abra `/public/infra/index.html`. Os arquivos visuais são públicos e não incluem dados nem senhas. O login usa a sessão do Grafana e as consultas usam a API de dados com a fonte scorecard. O dashboard provisionado segue disponível em `/d/infra-citi/painel`. A tela consulta os dados a cada minuto e também permite atualização manual, sem forçar uma coleta no GitHub.
 
 A identidade visual segue a aplicação CITi Tracking indicada como referência. O cabeçalho mostra a parte CITi do logotipo. DM Sans, Manrope e os ícones Lucide são servidos localmente com suas licenças. A ilustração dos três degraus está em layers.svg.
+
+## 7. Seleção compartilhada de repositórios
+
+O catálogo da organização fica restrito ao administrador do servidor Grafana. O Nginx no container do Grafana encaminha somente /infra-api/ ao coletor. O coletor valida o cookie da sessão pela API interna do Grafana e confere a origem e o formato das alterações. O navegador não recebe o token do GitHub. O usuário SQL grafana_reader continua sem permissão de escrita.
+
+O coletor lista as páginas de metadados, desconsidera arquivados e só lê workflows, proteção e deployments dos projetos escolhidos. O catálogo depende dos repositórios visíveis à credencial. A seleção pelo ID acompanha renomeações dentro da mesma organização. Cada alteração confere a revisão anterior para evitar sobrescrever outra sessão. IDs nulos significam modo automático e uma lista vazia pausa as avaliações. O serviço usa uma instância do coletor. Se o administrador salvar enquanto uma coleta estiver rodando, o processo inicia uma nova rodada assim que a atual terminar.

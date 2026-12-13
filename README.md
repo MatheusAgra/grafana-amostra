@@ -32,13 +32,27 @@ O link acima abre o **CITi Infra**. Selecione uma linha para ver os motivos, hor
 - **Stage** mostra a resposta de `/health`. Um traço significa que não foi verificado. A resposta não muda o nível.
 - A evolução usa a última avaliação de cada dia em UTC dos projetos selecionados. O período do Grafana afeta o gráfico. Os cartões e a tabela mostram o estado atual. A saúde do coletor é global e mostra também o saldo da API, quando disponível.
 
+## Escolher repositórios pelo painel
+
+1. Entre como **admin** em [Repositórios](http://localhost:3000/public/infra/index.html#repositorios). A senha inicial é o valor local de `GF_SECURITY_ADMIN_PASSWORD`. Se estiver na conta viewer, saia pelo menu da conta e abra o link de novo.
+2. Pesquise pelo nome e marque os projetos. **Selecionar resultados** atua sobre a busca atual. **Selecionados** permite revisar a lista inteira depois de limpar a busca.
+3. Clique em **Salvar seleção**. O coletor inicia uma rodada ou aguarda a atual terminar, sem executar duas coletas ao mesmo tempo. Confira a última avaliação em **Ver painel** e **Coletor**. Se o painel indicar processamento em andamento, espere a próxima atualização automática da tela.
+4. Para pausar, desmarque todos, salve e confirme. Remover projetos preserva o histórico pelo prazo normal de 180 dias. **Restaurar seleção automática** volta a usar as variáveis de ambiente, ou os oito projetos em demo.
+
+A seleção vale para toda a equipe e persiste no Postgres por organização. A conta **viewer** só vê os projetos monitorados. O filtro da visão geral é individual e não altera a coleta.
+
 ## Conectar uma organização
 
-1. Crie um token fine-grained limitado aos repositórios desejados. Conceda apenas leitura de Contents, Metadata, Actions, Deployments e Administration. A organização pode exigir aprovação.
-2. Preencha `GITHUB_TOKEN` e `GITHUB_ORG` no `.env`. Use `REPO_TOPIC=citi-projeto` ou deixe `REPO_TOPIC=` vazio e defina `REPO_ALLOWLIST=org/agenda,org/portal,org/recibos`. O topic tem prioridade. Repositórios arquivados são ignorados.
-3. Defina `MODE=github` e rode `docker compose up -d --force-recreate collector`. Confira `docker compose logs --tail=30 collector` e recarregue o painel para atualizar o filtro. Para voltar, use `MODE=demo` e recrie o coletor da mesma forma.
+A instalação começa em demo. Para conectar o CITi-UFPE no Linux com Python 3, Zenity e xdg-open, execute `python3 scripts/conectar-github.py --janela`. Sem interface gráfica, use `python3 scripts/conectar-github.py` no terminal. Escolha no GitHub os repositórios privados que deseja disponibilizar ao painel e confirme as permissões de leitura. Cole o token somente no campo local oculto. O script verifica o acesso a pelo menos um repositório privado ativo, grava a credencial no .env local e recria apenas o coletor. Na transição da demo, a seleção automática começa vazia. Entre como admin e salve os projetos em **Repositórios**.
 
-Confira [as variáveis](.env.example) para ajustar ambientes, validade de sucessos, frequência e health check. Uma falha geral de descoberta preserva a última tabela publicada. Confira **Avaliado em** e **Saúde do coletor** antes de usar os resultados. Um repositório nunca visto e sem metadados acessíveis só aparece nos logs de falha.
+Para habilitar o GitHub manualmente ou conectar outra organização, siga estes passos.
+
+1. Crie um [token fine-grained](https://github.com/settings/personal-access-tokens/new) em sua conta, com a organização como proprietária do recurso. Selecione os repositórios aos quais o coletor poderá ter acesso. Conceda apenas leitura de Contents, Metadata, Actions, Deployments e Administration. Caso a organização exija aprovação, aguarde a liberação. A tela só lista repositórios visíveis ao token e não arquivados.
+2. No arquivo local `.env`, defina `MODE=github`, `GITHUB_ORG=CITi-UFPE` e `GITHUB_TOKEN` com o token dedicado. Deixe `REPO_TOPIC=` e `REPO_ALLOWLIST=` vazios se quiser começar com zero projetos. Nunca cole a credencial no chat nem no código.
+3. Execute `docker compose up -d --force-recreate collector` para aplicar as credenciais. Abra **Repositórios** como admin e escolha os projetos. Depois dessa configuração, salvar as alterações na tela basta. A coleta se repete por padrão 15 minutos após cada rodada.
+4. Para voltar à demonstração, defina `MODE=demo` e recrie o coletor da mesma forma. A seleção de demo fica separada da real.
+
+Como alternativa, a seleção automática aceita `REPO_TOPIC=citi-projeto` ou, com topic vazio, `REPO_ALLOWLIST=org/agenda,org/portal,org/recibos`. A seleção manual salva prevalece sobre essas variáveis. Confira [as variáveis](.env.example) para ajustar ambientes, validade de sucessos, frequência e health check. Em caso de falha geral de descoberta, confira **Avaliado em** e **Saúde do coletor** porque a última tabela publicada pode continuar visível.
 
 ## Aplicar o padrão neste repositório
 
@@ -61,7 +75,7 @@ npm test
 npm run build
 ```
 
-Com a demo no ar, execute na raiz `node --env-file=.env scripts/verificar-demo.mjs` (Node 20.6+). A verificação usa a API do Grafana como viewer. Confira o consumo com `docker stats --no-stream`.
+Com os oito projetos da demo selecionados, execute na raiz `node --env-file=.env scripts/verificar-demo.mjs` (Node 20.6+). A verificação usa a API do Grafana como viewer. Confira o consumo com `docker stats --no-stream`.
 
 ## Limitações
 

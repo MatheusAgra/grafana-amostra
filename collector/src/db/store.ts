@@ -60,6 +60,7 @@ export async function save(
     ) {
       for (let n = 59; n > 0; n--)
         for (const { repo, checks } of seed(n)) {
+          if (!results.some((r) => r.repo.id === repo.id)) continue;
           await db.query(
             "insert into checks_history(repo_id,d1_status,d2_status,d3_status,nivel_padrao,evaluated_at) values($1,$2,$3,$4,$5,$6)",
             [

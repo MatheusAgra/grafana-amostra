@@ -1,5 +1,10 @@
 import pg from "pg";
-import { setTimeout as wait } from "node:timers/promises";
+import {
+  preferences,
+  schedule,
+  management,
+  selectedRepos,
+} from "./monitoring.js";
 import { schema } from "./config.js";
 import { migrate, save } from "./db/store.js";
 import { seed } from "./demo/seed.js";
@@ -30,6 +35,8 @@ const config = parsed.data;
 const api =
   config.MODE === "github" ? new Github(config.GITHUB_TOKEN) : undefined;
 const db = new pg.Client({ connectionString: config.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: config.DATABASE_URL, max: 2 });
+const prefs = preferences(pool, config);
 db.on("error", () => {
   log("error", "Conexão com o banco perdida", Date.now());
   process.exit(1);
@@ -45,10 +52,25 @@ async function collect() {
   let problem: string | null = null;
   let count = 0;
   try {
-    const results: Result[] = api ? [] : seed();
+    const { ids } = await prefs.read();
+    const wanted = ids === null ? null : new Set(ids);
+    const results: Result[] = api
+      ? []
+      : seed().filter((r) => !wanted || wanted.has(String(r.repo.id)));
     if (api) {
       api.remaining = undefined;
-      const { repos, failures } = await discover(api, config);
+      const { repos, failures, missing } =
+        wanted === null
+          ? { ...(await discover(api, config)), missing: [] }
+          : { ...(await selectedRepos(api, config, wanted)), failures: [] };
+      if (missing.length) {
+        problem = "Há repositórios sem acesso. Revise a seleção.";
+        const { rows } = await db.query<Repo>(
+          "select id::float8 as id,full_name,default_branch,html_url from repos where id=any($1::bigint[])",
+          [missing],
+        );
+        results.push(...rows.map(unavailable));
+      }
       for (const name of failures) {
         problem = "Não foi possível consultar um ou mais repositórios";
         log("warn", problem, +now, name);
@@ -92,10 +114,9 @@ async function collect() {
 async function main() {
   await db.connect();
   await migrate(db, config.GRAFANA_READER_PASSWORD);
-  for (;;) {
-    await collect();
-    await wait(config.INTERVAL_MINUTES * 60000);
-  }
+  const loop = schedule(collect, config.INTERVAL_MINUTES * 60000);
+  management(config, api, prefs, loop).listen(8080, "0.0.0.0");
+  loop.request();
 }
 main().catch(() => {
   log("error", "Falha no banco ou na inicialização", Date.now());

@@ -1020,3 +1020,278 @@ section {
     font-size: 10px;
   }
 }
+.projectTools,
+.manage,
+.repoBar,
+.repoTabs,
+#repoActions,
+.repoChoice,
+.branch,
+.monitorIntro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.manage,
+.back,
+.repoTabs,
+.repoBar,
+#repoActions,
+.branch,
+.repoState {
+  font-size: 13px;
+}
+.manage,
+.back {
+  color: var(--green);
+  font-weight: 600;
+  gap: 7px;
+}
+.manage {
+  border: 1px solid #2ddb6040;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: #2ddb600b;
+}
+.manage:hover {
+  background: #2ddb601a;
+}
+.monitorIntro {
+  padding: 21px 24px;
+  margin-bottom: 18px;
+  gap: 16px;
+  background: linear-gradient(115deg, #0f2118, #0c0e10 60%);
+  border-color: #22442f;
+}
+.monitorIntro .repoIcon {
+  width: 44px;
+  height: 44px;
+}
+.monitorIntro .icon {
+  width: 24px;
+  height: 24px;
+}
+.monitorIntro p {
+  font-size: 13px;
+  color: var(--soft);
+}
+#frequency {
+  margin-left: auto;
+}
+#frequency:empty,
+#message:empty {
+  display: none;
+}
+#message {
+  margin: 14px 0;
+}
+#picker .search {
+  width: min(350px, 50%);
+}
+.repoTabs {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 4px;
+  gap: 4px;
+}
+.repoTabs button {
+  color: var(--soft);
+  padding: 7px 12px;
+  gap: 7px;
+  border-radius: 6px;
+}
+.repoTabs [aria-pressed="true"] {
+  background: #1a211e;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #303c35;
+}
+.repoTabs span {
+  color: var(--green);
+  font-weight: 700;
+}
+.repoBar {
+  justify-content: space-between;
+  background: #101315;
+  color: var(--muted);
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+}
+.repoBar button,
+#automatic {
+  color: var(--green);
+  font-weight: 600;
+}
+.repoChoice {
+  display: grid;
+  grid-template-columns: 20px 34px 1fr minmax(95px, 22%) 100px;
+  gap: 14px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.repoChoice input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+}
+.repoChoice .repoIcon {
+  color: var(--muted);
+}
+.repoChoice:has(:checked) {
+  background: #2ddb6005;
+}
+.repoChoice:has(:checked) .repoIcon {
+  color: var(--green);
+}
+.repoChoice:hover {
+  background: #141b18;
+}
+.repoName {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.branch,
+.repoState {
+  color: var(--muted);
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.repoState {
+  text-align: right;
+}
+.repoChoice:has(:checked) .repoState {
+  color: var(--green);
+}
+.branch .icon {
+  width: 15px;
+}
+#repoActions {
+  position: sticky;
+  bottom: 12px;
+  background: #101513fa;
+  padding: 16px 20px;
+  border: 1px solid #2d3932;
+  border-radius: 14px;
+  margin-top: 16px;
+  box-shadow: 0 8px 28px #0008;
+  gap: 22px;
+}
+#repoActions > div {
+  margin-right: auto;
+}
+#automatic {
+  font-size: 12px;
+  margin-top: 5px;
+}
+#repoActions .primary {
+  margin: 0;
+  width: auto;
+  padding: 11px 16px;
+}
+#repositorios button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+@media (max-width: 1110px) {
+  nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #repoActions {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 900px) {
+  #projetos .sectionHead {
+    flex-wrap: wrap;
+  }
+  .projectTools {
+    width: 100%;
+  }
+  .projectTools .search {
+    flex: 1;
+  }
+}
+@media (max-width: 740px) {
+  #repositorios .heading {
+    display: flex;
+    align-items: center;
+  }
+  #repositorios .back {
+    font-size: 12px;
+  }
+  .monitorIntro {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 12px;
+  }
+  .monitorIntro .repoIcon {
+    display: none;
+  }
+  #frequency {
+    margin: 0;
+  }
+  #picker .search,
+  .repoTabs {
+    width: 100%;
+  }
+  .repoTabs button {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 4px;
+  }
+  .repoChoice {
+    grid-template-columns: 19px minmax(0, 1fr) auto;
+    padding: 14px 16px;
+    gap: 5px 12px;
+  }
+  .repoChoice input {
+    grid-row: 1/3;
+  }
+  .repoChoice .repoIcon {
+    display: none;
+  }
+  .branch {
+    grid-column: 2;
+    font-size: 12px;
+  }
+  .repoState {
+    grid-area: 1/3/3/4;
+    font-size: 11px;
+  }
+  .repoBar {
+    padding: 12px 16px;
+    font-size: 12px;
+  }
+  #repoActions {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px;
+  }
+  #repoActions > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #automatic {
+    margin: 0;
+    font-size: 11px;
+  }
+  #repoActions .primary {
+    flex: 1;
+  }
+  .projectTools {
+    gap: 8px;
+  }
+  .manage {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  nav a {
+    padding-inline: 0;
+    font-size: clamp(9px, 2.35vw, 12px);
+  }
+}
