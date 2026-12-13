@@ -1,5 +1,7 @@
 # Painel dos três degraus de CI/CD
 
+[![CI](https://github.com/MatheusAgra/grafana-amostra/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusAgra/grafana-amostra/actions/workflows/ci.yml)
+
 Esta é a amostra do Plano da Frente de Infraestrutura e Nuvem de **Matheus Agra** para o PFTL 2026, Processo de Formação de Tech Leads do CITi, empresa júnior do CIn/UFPE.
 
 [Anexo 1 · Do kickoff ao repasse: o caminho de deploy do CITi](https://docs.google.com/document/d/14fjMIpMn_5NRrgXENpWbfMhxLKh0KIt4Yel9bT57JUo/edit)<br>
@@ -32,7 +34,7 @@ flowchart LR
     D --> E["Tela CITi Infra"]
 ```
 
-O plugin do GitHub para Grafana não lê a proteção da branch nem o conteúdo dos workflows. O coletor próprio em Node.js 20 consulta essas informações e aplica as regras do guia. Escolhemos Postgres 16 em vez de SQLite porque o Grafana já oferece suporte ao Postgres e pode consultar o histórico com um usuário restrito à leitura.
+O plugin do GitHub para Grafana não lê a proteção da branch nem o conteúdo dos workflows. Por isso fiz um coletor próprio em Node.js 20, que consulta essas informações e aplica as regras do guia. Escolhi Postgres 16 em vez de SQLite porque o Grafana já oferece suporte ao Postgres e pode consultar o histórico com um usuário restrito à leitura.
 
 ## Rodar a demonstração
 
@@ -88,8 +90,6 @@ Cole o token somente no campo local oculto. O assistente verifica o acesso a pel
 Veja em [.env.example](.env.example) como ajustar os ambientes, a validade dos sucessos, a frequência e o health check.
 
 ## Aplicar o padrão neste repositório
-
-[![CI](https://github.com/MatheusAgra/grafana-amostra/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusAgra/grafana-amostra/actions/workflows/ci.yml)
 
 1. **CI.** Use `main` como branch padrão. Abra um PR e aguarde a verificação **Qualidade** do [workflow de CI](.github/workflows/ci.yml). Em **Settings → Rules → Rulesets**, crie um conjunto de regras (ruleset) ativo para a branch padrão. Exija PR e verificações de status, selecione **Qualidade** e salve. A proteção clássica também aceita essa verificação.
 2. **Stage.** Cadastre `COOLIFY_WEBHOOK` e `COOLIFY_TOKEN` como segredos do repositório. Defina `STAGE_URL` com a base da API do Grafana, por exemplo `https://stage.exemplo.org/api`. Quando a `main` recebe alterações, o deploy depende da aprovação dos testes. Sem os segredos, o workflow pula o deploy com um aviso. O ambiente `stage` registra o deployment. A chamada automática ao Coolify (webhook) confirma apenas que o pedido foi aceito. Confira a conclusão no Coolify.
