@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=48MB", "-c", "max_connections=30"]
+    environment:
+      POSTGRES_DB: scorecard
+      POSTGRES_USER: collector
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collector -d scorecard -h localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  collector:
+    build:
+      context: .
+      dockerfile: collector/Dockerfile
+    restart: unless-stopped
+    mem_limit: 150m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MODE: ${MODE:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+      GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD:?}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_ORG: ${GITHUB_ORG:-}
+      REPO_TOPIC: ${REPO_TOPIC-}
+      REPO_ALLOWLIST: ${REPO_ALLOWLIST:-}
+      STAGE_ENV_NAMES: ${STAGE_ENV_NAMES:-stage,staging,homologacao}
+      PROD_ENV_NAMES: ${PROD_ENV_NAMES:-production,producao}
+      STALE_DAYS: ${STALE_DAYS:-30}
+      INTERVAL_MINUTES: ${INTERVAL_MINUTES:-15}
+      HEALTHCHECK_ENABLED: ${HEALTHCHECK_ENABLED:-true}
+  grafana:
+    image: grafana/grafana:13.4.0
+    entrypoint: ["/bin/sh", "/opt/infra-start.sh"]
+    restart: unless-stopped
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+      GF_AUTH_ANONYMOUS_ENABLED: ${GF_AUTH_ANONYMOUS_ENABLED:-false}
+      GF_USERS_DEFAULT_LANGUAGE: pt-BR
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD:?}
+    volumes:
+      - gfdata:/var/lib/grafana
+      - ./grafana/infra:/usr/share/grafana/public/infra:ro
+      - ./grafana/start.sh:/opt/infra-start.sh:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes:
+  pgdata:
+  gfdata:

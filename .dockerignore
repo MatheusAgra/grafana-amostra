@@ -1,0 +1,6 @@
+**
+!collector/
+!collector/package*.json
+!collector/tsconfig.json
+!collector/src/**
+!db/migrations/**

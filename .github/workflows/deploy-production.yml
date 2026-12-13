@@ -1,0 +1,18 @@
+name: Produção
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Cadastre os secrets abaixo apenas no environment production.
+    environment: production
+    steps:
+      - name: Deploy manual da branch configurada no Coolify
+        env:
+          WEBHOOK: ${{ secrets.PRODUCTION_WEBHOOK }}
+          TOKEN: ${{ secrets.PRODUCTION_TOKEN }}
+        run: |
+          test -n "$WEBHOOK" && test -n "$TOKEN" || exit 1
+          curl --fail --silent --show-error --output /dev/null -X POST "$WEBHOOK" -H "Authorization: Bearer $TOKEN"
+      # Confira o health no domínio publicado. Para rollback, restaure a versão anterior no Coolify.
