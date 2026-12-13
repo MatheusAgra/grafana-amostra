@@ -1,0 +1,783 @@
+{
+  "uid": "infra-citi",
+  "title": "Padrão de Infra — 3 degraus de CI/CD",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-60d/d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "templating": {
+    "list": [
+      {
+        "name": "projeto",
+        "label": "Projeto",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "scorecard"
+        },
+        "query": "SELECT full_name FROM repos JOIN checks_current ON id=repo_id ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "current": {
+          "text": "Todos",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**[Abrir CITi Infra ↗](/public/infra/index.html)**　 /　 1. CI verde no PR　 →　 2. Deploy automático em stage　 →　 3. Produção reproduzível　 ·　 [Consultar o padrão](/d/infra-padrao/regras)"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "1  ·  CI verde no PR",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#56D4BF"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT round(100*avg((d1_status='CUMPRE')::int)) FROM checks_current c JOIN repos r ON r.id=c.repo_id WHERE r.full_name IN (${projeto:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "2  ·  Stage automático",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 2,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#72AAFF"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT round(100*avg((d2_status='CUMPRE')::int)) FROM checks_current c JOIN repos r ON r.id=c.repo_id WHERE r.full_name IN (${projeto:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "3  ·  Produção reproduzível",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B4A0FF"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT round(100*avg((d3_status='CUMPRE')::int)) FROM checks_current c JOIN repos r ON r.id=c.repo_id WHERE r.full_name IN (${projeto:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Projetos avaliados",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 2,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB861"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) FROM checks_current c JOIN repos r ON r.id=c.repo_id WHERE r.full_name IN (${projeto:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Adoção por projeto",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 13
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 65
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Projeto"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Abrir no GitHub",
+                    "url": "${__data.fields.URL}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 210
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "URL"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nível"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avaliado em"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:DD/MM HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "O que falta"
+            },
+            "properties": [
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stage no ar?"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Sim": {
+                        "text": "Sim",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Não": {
+                        "text": "Não",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "—": {
+                        "text": "—",
+                        "color": "#778398",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Degrau 1"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CUMPRE": {
+                        "text": "Cumpre",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "PARCIAL": {
+                        "text": "Parcial",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "NAO_CUMPRE": {
+                        "text": "Não cumpre",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "SEM_DADOS": {
+                        "text": "Sem dados",
+                        "color": "#778398",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Degrau 2"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CUMPRE": {
+                        "text": "Cumpre",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "PARCIAL": {
+                        "text": "Parcial",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "NAO_CUMPRE": {
+                        "text": "Não cumpre",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "SEM_DADOS": {
+                        "text": "Sem dados",
+                        "color": "#778398",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Degrau 3"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CUMPRE": {
+                        "text": "Cumpre",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "PARCIAL": {
+                        "text": "Parcial",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "NAO_CUMPRE": {
+                        "text": "Não cumpre",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "SEM_DADOS": {
+                        "text": "Sem dados",
+                        "color": "#778398",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT full_name \"Projeto\", d1_status \"Degrau 1\", d2_status \"Degrau 2\", d3_status \"Degrau 3\", nivel_padrao \"Nível\", case when stage_up then 'Sim' when not stage_up then 'Não' else '—' end \"Stage no ar?\", evaluated_at \"Avaliado em\", coalesce(nullif(concat_ws(' • ',case when d1_status <> 'CUMPRE' then 'D1 · '||d1_reason end, case when d2_status <> 'CUMPRE' then 'D2 · '||d2_reason end, case when d3_status <> 'CUMPRE' then 'D3 · '||d3_reason end),''),'Tudo em dia') \"O que falta\", html_url \"URL\"  FROM checks_current c JOIN repos r ON r.id=c.repo_id WHERE r.full_name IN (${projeto:sqlstring}) ORDER BY nivel_padrao,full_name"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Evolução diária por nível",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 16,
+        "h": 9
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nível 0"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nível 1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nível 2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nível 3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "WITH diario AS (SELECT DISTINCT ON (h.repo_id, date_trunc('day',h.evaluated_at)) date_trunc('day',h.evaluated_at) AS time,h.nivel_padrao FROM checks_history h JOIN repos r ON h.repo_id=r.id JOIN checks_current c ON c.repo_id=r.id WHERE $__timeFilter(h.evaluated_at) AND r.full_name IN (${projeto:sqlstring}) ORDER BY h.repo_id,date_trunc('day',h.evaluated_at),h.evaluated_at DESC) SELECT time, round(100*avg((nivel_padrao=0)::int),1) AS \"Nível 0\" , round(100*avg((nivel_padrao=1)::int),1) AS \"Nível 1\" , round(100*avg((nivel_padrao=2)::int),1) AS \"Nível 2\" , round(100*avg((nivel_padrao=3)::int),1) AS \"Nível 3\"  FROM diario GROUP BY time ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Saúde do coletor",
+      "type": "table",
+      "gridPos": {
+        "x": 16,
+        "y": 19,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Coleta"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:DD/MM HH:mm"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "text": "OK",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Erro": {
+                        "text": "Erro",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "scorecard"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "scorecard"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT started_at \"Coleta\", case when ok then 'OK' when ok=false then 'Erro' else 'Em curso' end \"Estado\", coalesce(rate_limit_remaining::text,'—') \"API restante\" FROM collector_runs ORDER BY started_at DESC LIMIT 6"
+        }
+      ]
+    }
+  ]
+}

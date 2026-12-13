@@ -1,0 +1,16 @@
+on:
+  pull_request_target:
+    branches: ["**", "!release/**"]
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+jobs:
+  test:
+    steps:
+      - run: npm test
+  publish:
+    needs: [test]
+    environment:
+      name: production
+    steps:
+      - run: railway up

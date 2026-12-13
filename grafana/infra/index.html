@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#050607" />
+    <title>CITi · Infraestrutura e Nuvem</title>
+    <link rel="stylesheet" href="infra.css?v=3" />
+    <link rel="icon" href="layers.svg" />
+    <script type="module" src="infra.js?v=4"></script>
+  </head>
+  <body>
+    <main id="loading">Carregando painel…</main>
+    <form id="login" method="post" action="/login" hidden>
+      <div class="brand"></div>
+      <h1>Entrar no painel</h1>
+      <p>Use sua conta do Grafana para acessar os projetos.</p>
+      <label
+        >Usuário<input name="user" autocomplete="username" required
+      /></label>
+      <label
+        >Senha<input
+          name="password"
+          autocomplete="current-password"
+          type="password"
+          required
+      /></label>
+      <p role="alert"></p>
+      <button class="primary">Entrar</button>
+      <a href="/login">Outras formas de acesso</a>
+    </form>
+    <div id="app" hidden>
+      <aside>
+        <a href="#inicio" class="brand" aria-label="CITi Infra"></a>
+        <small>Workspace</small>
+        <nav></nav>
+        <div class="extra">
+          <small>Recursos</small>
+          <button data-guide>
+            <i data-icon="book-open"></i>Guia do padrão
+          </button>
+          <a href="/d/infra-citi/painel"
+            ><i data-icon="external-link"></i>Grafana</a
+          >
+        </div>
+        <div class="account">
+          <span class="avatar"></span>
+          <div>
+            <strong id="user"></strong>
+            <p>Grafana</p>
+          </div>
+          <a href="/logout" aria-label="Sair" title="Sair"
+            ><i data-icon="log-out"></i
+          ></a>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div class="crumb">
+            Workspace <i data-icon="chevron-right"></i> <b>Visão geral</b>
+          </div>
+          <a class="brand" href="#inicio"></a>
+          <div class="tools">
+            <span id="updated"></span
+            ><button
+              id="refresh"
+              title="Atualizar dados"
+              aria-label="Atualizar dados"
+            >
+              <i data-icon="refresh-cw"></i></button
+            ><button id="profile" aria-label="Conta e recursos">
+              <span class="avatar"></span>
+            </button>
+          </div>
+        </header>
+        <div id="page">
+          <div id="notice" role="alert" hidden></div>
+          <section id="inicio">
+            <div class="heading">
+              <div>
+                <small>Infraestrutura e Nuvem</small>
+                <h1>Visão geral de CI/CD</h1>
+              </div>
+              <div class="filter">
+                <button id="select" aria-expanded="false">
+                  <i data-icon="folders"></i><span>Todos os projetos</span
+                  ><i data-icon="chevron-down"></i>
+                </button>
+                <div id="menu" hidden></div>
+              </div>
+            </div>
+            <div id="cards"></div>
+          </section>
+          <section class="box" id="projetos">
+            <div class="sectionHead">
+              <div>
+                <h2>Adoção por projeto <em id="count"></em></h2>
+                <p>Selecione um projeto para ver os detalhes de cada degrau.</p>
+              </div>
+              <label class="search"
+                ><i data-icon="search"></i
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Buscar projeto"
+                  aria-label="Buscar projeto"
+              /></label>
+            </div>
+            <div id="table"></div>
+          </section>
+          <div class="lower">
+            <section class="box" id="evolucao">
+              <div class="sectionHead">
+                <div>
+                  <h2>Evolução por nível</h2>
+                  <p>Percentual de projetos em cada nível</p>
+                </div>
+                <select id="period" aria-label="Período">
+                  <option value="7">7 dias</option>
+                  <option value="30">30 dias</option>
+                  <option value="60" selected>60 dias</option>
+                  <option value="180">180 dias</option>
+                </select>
+              </div>
+              <div id="chart"></div>
+            </section>
+            <section class="box" id="coletor">
+              <h2>Saúde do coletor</h2>
+              <div id="runs"></div>
+            </section>
+          </div>
+          <footer>
+            <button data-guide>
+              <i data-icon="book-open"></i>Como funcionam os três degraus?</button
+            ><span id="mode"></span>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <dialog>
+      <form method="dialog">
+        <button aria-label="Fechar"><i data-icon="x"></i></button>
+      </form>
+      <article></article>
+    </dialog>
+  </body>
+</html>

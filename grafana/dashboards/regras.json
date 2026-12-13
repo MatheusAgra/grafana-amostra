@@ -1,0 +1,37 @@
+{
+  "uid": "infra-padrao",
+  "title": "Infra · Padrão mínimo",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-60d/d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Padrão mínimo de CI/CD",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 14
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "[← Voltar aos projetos](/d/infra-citi/painel)\n\n### 1 · CI verde no PR\nExecute lint, testes e build em cada pull request. Exija os checks na branch padrão. O painel procura sucesso recente entre as últimas 20 execuções.\n\n### 2 · Stage automático\nNo push para a branch padrão, espere os testes antes de publicar. Registre o deployment de stage e confirme seu sucesso. O health check é informativo.\n\n### 3 · Produção reproduzível\nUse um workflow manual de produção ou um guia de pelo menos 300 caracteres. Explique como conferir o health check e como reverter.\n\n**Nível** conta os degraus cumpridos em sequência desde o primeiro. **Sem dados** indica que não foi possível confirmar o resultado."
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ]
+}

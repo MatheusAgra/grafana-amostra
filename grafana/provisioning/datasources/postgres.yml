@@ -1,0 +1,18 @@
+apiVersion: 1
+datasources:
+  - name: Scorecard
+    uid: scorecard
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: scorecard
+      sslmode: disable
+      postgresVersion: 1600
+      maxOpenConns: 6
+      maxIdleConns: 2
+    secureJsonData:
+      password: $GRAFANA_READER_PASSWORD

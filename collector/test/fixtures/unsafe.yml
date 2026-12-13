@@ -1,0 +1,8 @@
+on: [push, pull_request]
+jobs:
+  deploy:
+    steps:
+      - run: npm ci
+      - name: Deploy stage
+        run: ./publish.sh
+      - run: npm test
